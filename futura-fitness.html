@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Futura Training</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800;900&display=swap');
+
+  :root {
+    --black: #0a0a0a;
+    --charcoal: #1a1a1a;
+    --mid: #555;
+    --muted: #999;
+    --light: #ccc;
+    --border: #e8e8e8;
+    --bg: #ffffff;
+    --surface: #f7f7f5;
+    --surface2: #f0f0ec;
+    --accent: #2d6a4f;
+    --accent-light: #e8f5ef;
+    --accent-mid: #52b788;
+    --gold: #b5935a;
+    --gold-light: #fdf6ec;
+    --red: #c0392b;
+    --red-light: #fdf0ef;
+    --blue: #2c5f8a;
+    --blue-light: #eef4fb;
+    --orange: #c0692b;
+    --orange-light: #fdf3ec;
+    --purple: #6b3fa0;
+    --purple-light: #f5f0fc;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Nunito', 'Futura', 'Century Gothic', sans-serif;
+    background: var(--bg);
+    color: var(--black);
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .app-header {
+    padding: 56px 24px 20px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    position: relative; /* for week picker dropdown */
+  }
+
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+
+  .app-title {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--black);
+    line-height: 1.1;
+  }
+
+  .app-subtitle {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+    margin-top: 3px;
+    font-weight: 400;
+  }
+
+  .week-badge {
+    background: var(--black);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--black);
+    display: block;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+    font-weight: 600;
+    margin-top: 4px;
+    display: block;
+    text-transform: uppercase;
+  }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    position: sticky;
+    top: 110px;
+    z-index: 99;
+  }
+
+  .nav-tab {
+    flex: 1;
+    padding: 14px 4px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+  }
+
+  .nav-tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* PLAN PAGE */
+  .section-header {
+    padding: 20px 24px 10px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .day-card {
+    margin: 0 16px 8px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--bg);
+  }
+
+  .day-card:hover { border-color: var(--accent-mid); transform: translateY(-1px); }
+  .day-card.rest { opacity: 0.6; cursor: default; }
+  .day-card.rest:hover { transform: none; border-color: var(--border); }
+
+  .day-card-inner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .day-pill {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+    text-transform: uppercase;
+  }
+
+  .day-pill.active-day { background: var(--black); color: white; }
+  .day-pill.rest-day { background: var(--surface); color: var(--muted); }
+
+  .day-info { flex: 1; min-width: 0; }
+
+  .day-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+
+  .day-label.day1 { color: var(--blue); }
+  .day-label.day2 { color: var(--accent); }
+  .day-label.day4 { color: var(--gold); }
+  .day-label.day5 { color: var(--orange); }
+  .day-label.rest { color: var(--muted); }
+  .day-label.climb { color: var(--purple); }
+
+  .day-name {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--black);
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+  }
+
+  .day-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .day-arrow {
+    font-size: 16px;
+    color: var(--light);
+    flex-shrink: 0;
+  }
+
+  /* FRIDAY TOGGLE */
+  .fri-toggle {
+    margin: 0 16px 8px;
+  }
+
+  .fri-toggle-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 16px 16px 0 0;
+    background: var(--bg);
+  }
+
+  .toggle-switch-row {
+    display: flex;
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 16px 16px;
+    overflow: hidden;
+  }
+
+  .toggle-btn {
+    flex: 1;
+    padding: 10px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--muted);
+    border: none;
+    transition: all 0.2s;
+  }
+
+  .toggle-btn.active-lower {
+    background: var(--orange);
+    color: white;
+  }
+
+  .toggle-btn.active-climb {
+    background: var(--purple);
+    color: white;
+  }
+
+  .toggle-btn:first-child { border-right: 1px solid var(--border); }
+
+  /* WORKOUT DETAIL */
+  .workout-header {
+    padding: 24px 24px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    margin-bottom: 16px;
+    letter-spacing: 0.5px;
+    background: none;
+    border: none;
+    padding: 0;
+  }
+
+  .back-btn:hover { color: var(--black); }
+
+  .workout-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .workout-title {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    line-height: 1.15;
+    flex: 1;
+  }
+
+  .workout-target {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+    font-weight: 400;
+  }
+
+  .workout-done-badge {
+    background: var(--accent);
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* MACHINE GROUP */
+  .machine-group {
+    margin: 12px 16px 0;
+  }
+
+  .machine-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 10px 10px 0 0;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .machine-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .ml-blue { background: var(--blue-light); color: var(--blue); }
+  .ml-blue .machine-dot { background: var(--blue); }
+  .ml-green { background: var(--accent-light); color: var(--accent); }
+  .ml-green .machine-dot { background: var(--accent); }
+  .ml-orange { background: var(--orange-light); color: var(--orange); }
+  .ml-orange .machine-dot { background: var(--orange); }
+  .ml-red { background: var(--red-light); color: var(--red); }
+  .ml-red .machine-dot { background: var(--red); }
+  .ml-purple { background: var(--purple-light); color: var(--purple); }
+  .ml-purple .machine-dot { background: var(--purple); }
+  .ml-black { background: var(--surface); color: var(--charcoal); }
+  .ml-black .machine-dot { background: var(--charcoal); }
+  .ml-gold { background: var(--gold-light); color: var(--gold); }
+  .ml-gold .machine-dot { background: var(--gold); }
+
+  /* EXERCISE CARD */
+  .exercise-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-top: none;
+    padding: 14px 16px;
+  }
+
+  .exercise-card:last-child { border-radius: 0 0 10px 10px; margin-bottom: 4px; }
+  .exercise-card.warmup { background: var(--gold-light); }
+
+  .exercise-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .exercise-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--black);
+    letter-spacing: -0.2px;
+    line-height: 1.2;
+  }
+
+  .exercise-name-cn {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 400;
+    margin-top: 2px;
+  }
+
+  .exercise-meta {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .meta-chip {
+    background: var(--surface);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--mid);
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+  }
+
+  .exercise-tip {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 12px;
+    padding: 8px 10px;
+    background: var(--surface);
+    border-radius: 8px;
+  }
+
+  /* TRACKING ROW */
+  .tracking-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .weight-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 8px 12px;
+    border: 1.5px solid transparent;
+    transition: border-color 0.2s;
+  }
+
+  .weight-input-wrap:focus-within {
+    border-color: var(--accent-mid);
+    background: white;
+  }
+
+  .weight-icon { font-size: 14px; }
+
+  .weight-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--black);
+    outline: none;
+    min-width: 0;
+  }
+
+  .weight-input::placeholder { color: var(--light); font-weight: 400; }
+
+  .weight-unit {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .done-checkbox {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 2px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    color: transparent;
+  }
+
+  .done-checkbox.checked {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  /* PROGRESS PAGE */
+  .progress-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 20px 16px;
+  }
+
+  .prog-stat {
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 16px 12px;
+    text-align: center;
+  }
+
+  .prog-icon { font-size: 22px; margin-bottom: 6px; }
+
+  .prog-num {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--black);
+    letter-spacing: -1px;
+    display: block;
+  }
+
+  .prog-label {
+    font-size: 9px;
+    color: var(--muted);
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .progress-bar-section {
+    margin: 0 16px 20px;
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 16px;
+  }
+
+  .pb-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .pb-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--black);
+    letter-spacing: 0.3px;
+  }
+
+  .pb-pct {
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--accent);
+  }
+
+  .pb-track {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .pb-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+    transition: width 0.8s ease;
+  }
+
+  .pb-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .pb-labels .current { color: var(--accent); font-weight: 800; }
+
+  /* WEEK ROW */
+  .week-row {
+    margin: 0 16px 8px;
+    background: var(--surface);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .week-row.current-week { background: var(--accent-light); border: 1px solid var(--accent-mid); }
+
+  .week-badge-sm {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--black);
+    flex-shrink: 0;
+  }
+
+  .current-week .week-badge-sm { background: var(--accent); color: white; }
+
+  .week-info { flex: 1; }
+
+  .week-phase {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .week-days {
+    display: flex;
+    gap: 5px;
+    margin-top: 5px;
+    align-items: center;
+  }
+
+  .day-dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .day-dot.done { background: var(--accent); color: white; border-color: var(--accent); }
+  .week-pct { font-size: 14px; font-weight: 900; color: var(--black); }
+
+  /* POSTURE PAGE */
+  .posture-card {
+    margin: 8px 16px;
+    border-radius: 14px;
+    padding: 16px;
+    border: 1px solid var(--border);
+  }
+
+  .posture-card.warning { background: var(--gold-light); border-color: #e8c870; }
+  .posture-card.green { background: var(--accent-light); border-color: var(--accent-mid); }
+  .posture-card.blue { background: var(--blue-light); border-color: #90b8d8; }
+
+  .posture-card-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .posture-card.warning .posture-card-title { color: var(--gold); }
+  .posture-card.green .posture-card-title { color: var(--accent); }
+  .posture-card.blue .posture-card-title { color: var(--blue); }
+
+  .posture-card-body { font-size: 13px; color: var(--mid); line-height: 1.6; }
+  .posture-card-body-cn { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+
+  .timeline-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 8px 16px;
+  }
+
+  .timeline-box {
+    border-radius: 14px;
+    padding: 18px;
+    text-align: center;
+  }
+
+  .timeline-box.blue { background: var(--blue-light); }
+  .timeline-box.green { background: var(--accent-light); }
+
+  .timeline-num {
+    font-size: 36px;
+    font-weight: 900;
+    letter-spacing: -2px;
+    line-height: 1;
+  }
+
+  .timeline-box.blue .timeline-num { color: var(--blue); }
+  .timeline-box.green .timeline-num { color: var(--accent); }
+
+  .timeline-label { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+  .timeline-sub { font-size: 11px; font-weight: 700; margin-top: 6px; }
+  .timeline-box.blue .timeline-sub { color: var(--blue); }
+  .timeline-box.green .timeline-sub { color: var(--accent); }
+
+  .stretch-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stretch-item:last-child { border-bottom: none; }
+
+  .stretch-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--mid);
+    flex-shrink: 0;
+  }
+
+  .stretch-name { font-size: 13px; font-weight: 700; color: var(--black); }
+  .stretch-time { font-size: 11px; color: var(--accent); font-weight: 700; margin-top: 2px; }
+  .stretch-desc { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+  /* NUTRITION PAGE */
+  .nutrition-banner {
+    margin: 16px 16px 12px;
+    background: var(--black);
+    color: white;
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .nutrition-banner p {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: -0.2px;
+  }
+
+  .nutrition-banner p.cn {
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    margin-top: 8px;
+  }
+
+  .nutrition-item {
+    margin: 0 16px 8px;
+    border-radius: 14px;
+    padding: 16px;
+    background: var(--surface);
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .nutrition-icon-box {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .ib-green { background: var(--accent-light); }
+  .ib-orange { background: var(--orange-light); }
+  .ib-blue { background: var(--blue-light); }
+
+  .nutrition-name { font-size: 14px; font-weight: 800; color: var(--black); margin-bottom: 4px; }
+  .nutrition-desc { font-size: 12px; color: var(--mid); line-height: 1.5; }
+  .nutrition-desc-cn { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 430px;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 8px 0 24px;
+    z-index: 200;
+  }
+
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    color: var(--muted);
+    transition: color 0.2s;
+    font-family: inherit;
+  }
+
+  .nav-item.active { color: var(--accent); }
+  .nav-item svg { width: 20px; height: 20px; }
+  .nav-item span { font-size: 9px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+
+  .content-area { padding-bottom: 90px; }
+
+  /* WEEK PICKER */
+  .week-pick-btn {
+    padding: 8px 4px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--mid);
+    border: 1.5px solid transparent;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .week-pick-btn:hover { background: var(--accent-light); color: var(--accent); }
+  .week-pick-btn.selected { background: var(--black); color: white; }
+
+  /* WORKOUT PROGRESS BAR */
+  .workout-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .workout-prog-track {
+    flex: 1;
+    height: 5px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .workout-prog-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+  .workout-prog-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--accent);
+    white-space: nowrap;
+    min-width: 36px;
+    text-align: right;
+  }
+
+  /* DAY PROGRESS BADGE on plan cards */
+  .day-progress-pill {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-light);
+    border-radius: 20px;
+    padding: 2px 8px;
+    margin-top: 4px;
+    display: inline-block;
+  }
+  .day-progress-pill.done-all {
+    color: white;
+    background: var(--accent);
+  }
+</style>
+</head>
+<body>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="showPage('plan')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    <span>Plan</span>
+  </button>
+  <button class="nav-item" onclick="showPage('progress')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    <span>Progress</span>
+  </button>
+  <button class="nav-item" onclick="showPage('posture')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <span>Posture</span>
+  </button>
+  <button class="nav-item" onclick="showPage('nutrition')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 0 1 10 10 10 10 0 0 1-10 10A10 10 0 0 1 2 12 10 10 0 0 1 12 2"/><path d="M12 6v6l4 2"/></svg>
+    <span>Nutrition</span>
+  </button>
+</nav>
+
+<!-- PLAN PAGE -->
+<div id="page-plan" class="page active content-area">
+  <div class="app-header">
+    <div class="header-top">
+      <div>
+        <div class="app-title">Futura Training</div>
+        <div class="app-subtitle">背部瘦身 · 翘臀塑形 · 核心强化 · 攀岩辅助 · 圆肩矫正</div>
+      </div>
+      <div class="week-badge" id="week-badge-btn" onclick="toggleWeekPicker()" style="cursor:pointer;display:flex;align-items:center;gap:6px;">Week <span id="week-display">1</span> <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg></div>
+      <!-- WEEK PICKER DROPDOWN -->
+      <div id="week-picker" style="display:none;position:absolute;top:72px;right:16px;background:white;border:1px solid var(--border);border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,0.12);z-index:300;padding:8px;width:200px;">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;" id="week-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card"><span class="stat-num">4</span><span class="stat-label">Days/Wk</span></div>
+    <div class="stat-card"><span class="stat-num">60</span><span class="stat-label">Min/Ses</span></div>
+    <div class="stat-card"><span class="stat-num">12</span><span class="stat-label">Weeks</span></div>
+    <div class="stat-card"><span class="stat-num">1×</span><span class="stat-label">Climb/Wk</span></div>
+  </div>
+
+  <div class="section-header">Weekly Schedule · 每周训练安排</div>
+
+  <div class="day-card" onclick="showWorkout('day1')">
+    <div class="day-card-inner">
+      <div class="day-pill active-day">MON</div>
+      <div class="day-info">
+        <div class="day-label day1">Day 1</div>
+        <div class="day-name">Back Definition + Core</div>
+        <div class="day-sub">背部瘦身 + 核心器械 · 7 exercises</div>
+        <div id="prog-day1"></div>
+      </div>
+      <div class="day-arrow">›</div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="showWorkout('day2')">
+    <div class="day-card-inner">
+      <div class="day-pill active-day">TUE</div>
+      <div class="day-info">
+        <div class="day-label day2">Day 2</div>
+        <div class="day-name">Glute Sculpting (Machine)</div>
+        <div class="day-sub">翘臀塑形（器械专项） · 7 exercises</div>
+        <div id="prog-day2"></div>
+      </div>
+      <div class="day-arrow">›</div>
+    </div>
+  </div>
+
+  <div class="day-card rest">
+    <div class="day-card-inner">
+      <div class="day-pill rest-day">WED</div>
+      <div class="day-info">
+        <div class="day-label rest">Rest</div>
+        <div class="day-name" style="color:var(--muted)">Rest · Bedtime Stretch</div>
+        <div class="day-sub">休息 · 睡前拉伸</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="showWorkout('day4')">
+    <div class="day-card-inner">
+      <div class="day-pill active-day">THU</div>
+      <div class="day-info">
+        <div class="day-label day4">Day 4</div>
+        <div class="day-name">Back · Climbing · Shoulder</div>
+        <div class="day-sub">背部攀岩专项 + 肩膀 · 7 exercises</div>
+        <div id="prog-day4"></div>
+      </div>
+      <div class="day-arrow">›</div>
+    </div>
+  </div>
+
+  <!-- FRIDAY TOGGLE -->
+  <div class="fri-toggle">
+    <div class="day-card-inner fri-toggle-header" style="border:1px solid var(--border);border-radius:16px 16px 0 0;cursor:pointer;" id="fri-header-clickable">
+      <div class="day-pill active-day" id="fri-pill" style="background:var(--orange);">FRI</div>
+      <div class="day-info">
+        <div class="day-label" id="fri-label" style="color:var(--orange)">Day 5</div>
+        <div class="day-name" id="fri-name">Lower Body Advanced</div>
+        <div class="day-sub" id="fri-sub">臀腿强化进阶（全器械） · 6 exercises</div>
+        <div id="prog-day5"></div>
+      </div>
+      <div class="day-arrow" onclick="showWorkout('day5-current')" id="fri-arrow">›</div>
+    </div>
+    <div class="toggle-switch-row">
+      <button class="toggle-btn active-lower" id="btn-lower" onclick="setFriday('lower')">Lower Body Advanced</button>
+      <button class="toggle-btn" id="btn-climb" onclick="setFriday('climb')">攀岩 Climbing Day</button>
+    </div>
+  </div>
+
+  <div class="day-card rest" style="margin-top:4px">
+    <div class="day-card-inner">
+      <div class="day-pill rest-day">SAT</div>
+      <div class="day-info">
+        <div class="day-label climb">Climb (Optional)</div>
+        <div class="day-name" style="color:var(--muted)">Climbing / Functional</div>
+        <div class="day-sub">攀岩 / 功能训练（可选）</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="day-card rest">
+    <div class="day-card-inner">
+      <div class="day-pill rest-day">SUN</div>
+      <div class="day-info">
+        <div class="day-label rest">Off</div>
+        <div class="day-name" style="color:var(--muted)">Complete Rest</div>
+        <div class="day-sub">完全休息</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WORKOUT DETAIL PAGE (dynamically filled) -->
+<div id="page-workout" class="page content-area" style="padding-top:0;">
+  <div id="workout-content"></div>
+</div>
+
+<!-- PROGRESS PAGE -->
+<div id="page-progress" class="page content-area">
+  <div class="app-header">
+    <div class="app-title">Progress · 训练进度</div>
+  </div>
+
+  <div class="progress-stats">
+    <div class="prog-stat"><div class="prog-icon">🏆</div><span class="prog-num" id="stat-workouts">0</span><span class="prog-label">Workouts</span></div>
+    <div class="prog-stat"><div class="prog-icon">⬜</div><span class="prog-num" id="stat-days">0</span><span class="prog-label">Days Done</span></div>
+    <div class="prog-stat"><div class="prog-icon">📈</div><span class="prog-num" id="stat-pct">0%</span><span class="prog-label">Complete</span></div>
+  </div>
+
+  <div class="progress-bar-section">
+    <div class="pb-header">
+      <span class="pb-title">12-Week Program Progress</span>
+      <span class="pb-pct" id="overall-pct">0%</span>
+    </div>
+    <div class="pb-track"><div class="pb-fill" id="overall-fill" style="width:0%"></div></div>
+    <div class="pb-labels">
+      <span>Week 1</span>
+      <span class="current" id="overall-current-label">—</span>
+      <span>Week 12</span>
+    </div>
+  </div>
+
+  <div class="section-header">Weekly Breakdown · 每周详情</div>
+  <div id="weekly-breakdown"></div>
+</div>
+
+<!-- POSTURE PAGE -->
+<div id="page-posture" class="page content-area">
+  <div class="app-header">
+    <div class="app-title">Posture Correction</div>
+    <div class="app-subtitle">圆肩矫正专项方案</div>
+  </div>
+
+  <div class="posture-card warning" style="margin-top:16px">
+    <div class="posture-card-title">⚠ Root Cause · 根本原因</div>
+    <div class="posture-card-body">Tight pec minor + weak rear delts / rhomboids / mid-lower traps</div>
+    <div class="posture-card-body-cn">胸小肌过紧 + 后三角肌 / 菱形肌 / 斜方肌中下束过弱</div>
+  </div>
+
+  <div class="posture-card green">
+    <div class="posture-card-title">◎ Correction Principle · 矫正原则</div>
+    <div class="posture-card-body">Pull:Push ratio ≥ 2:1 · Daily bedtime stretch required · Climbing naturally corrects rounded shoulders</div>
+    <div class="posture-card-body-cn">拉力动作 ≥ 推力动作 2:1 · 每日睡前拉伸必做 · 攀岩是矫正圆肩的天然帮手</div>
+  </div>
+
+  <div class="posture-card blue">
+    <div class="posture-card-title">⏱ Expected Timeline · 预期时间线</div>
+  </div>
+  <div class="timeline-grid">
+    <div class="timeline-box blue">
+      <div class="timeline-num">6-8</div>
+      <div class="timeline-label">Weeks</div>
+      <div class="timeline-sub">Noticeable</div>
+    </div>
+    <div class="timeline-box green">
+      <div class="timeline-num">12</div>
+      <div class="timeline-label">Weeks</div>
+      <div class="timeline-sub">Significant</div>
+    </div>
+  </div>
+
+  <div class="section-header">Pre-Workout Activation · 训练前必做热身 (~5 min)</div>
+  <div style="margin:0 16px;border:1px solid var(--border);border-radius:14px;overflow:hidden;">
+    <div class="stretch-item">
+      <div class="stretch-num">1</div>
+      <div>
+        <div class="stretch-name">Face Pull 绳索面拉</div>
+        <div class="stretch-time">2 × 20次</div>
+        <div class="stretch-desc">最重要的圆肩矫正单一动作 · 激活后三角肌 + 外旋肌群</div>
+      </div>
+    </div>
+    <div class="stretch-item">
+      <div class="stretch-num">2</div>
+      <div>
+        <div class="stretch-name">Scapular Circles 肩胛骨绕环</div>
+        <div class="stretch-time">2 × 10次/方向</div>
+        <div class="stretch-desc">松动肩关节，感受肩胛骨主动控制能力</div>
+      </div>
+    </div>
+    <div class="stretch-item">
+      <div class="stretch-num">3</div>
+      <div>
+        <div class="stretch-name">Doorway Chest Stretch 门框胸口拉伸</div>
+        <div class="stretch-time">2 × 30秒/侧</div>
+        <div class="stretch-desc">拉伸紧张的胸小肌，从根源解决圆肩</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-header" style="margin-top:12px">Daily Bedtime Stretch · 每日睡前拉伸 (5-8 min)</div>
+  <div style="margin:0 16px;border:1px solid var(--border);border-radius:14px;overflow:hidden;">
+    <div class="stretch-item">
+      <div class="stretch-num">1</div>
+      <div>
+        <div class="stretch-name">Doorway Chest Stretch</div>
+        <div class="stretch-time">30秒 × 2/侧</div>
+        <div class="stretch-desc">手肘弯曲90°撑门框，身体前倾，感受胸小肌被拉开</div>
+      </div>
+    </div>
+    <div class="stretch-item">
+      <div class="stretch-num">2</div>
+      <div>
+        <div class="stretch-name">Thoracic Foam Roll 仰卧展肩（泡沫轴）</div>
+        <div class="stretch-time">60-90秒</div>
+        <div class="stretch-desc">泡沫轴垫在胸椎，双臂展开，重力自然打开胸腔</div>
+      </div>
+    </div>
+    <div class="stretch-item">
+      <div class="stretch-num">3</div>
+      <div>
+        <div class="stretch-name">Thread-the-Needle 针线式胸椎旋转</div>
+        <div class="stretch-time">10次 × 2/侧</div>
+        <div class="stretch-desc">跪姿，一手穿过对侧腋下，松动胸椎旋转幅度</div>
+      </div>
+    </div>
+    <div class="stretch-item">
+      <div class="stretch-num">4</div>
+      <div>
+        <div class="stretch-name">Rear Delt Stretch 肩后侧拉伸</div>
+        <div class="stretch-time">30秒 × 2/侧</div>
+        <div class="stretch-desc">一臂横过胸前，另一手辅助下压，拉伸后三角肌</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NUTRITION PAGE -->
+<div id="page-nutrition" class="page content-area">
+  <div class="app-header">
+    <div class="app-title">Nutrition & Recovery</div>
+    <div class="app-subtitle">饮食与恢复指南</div>
+  </div>
+
+  <div class="nutrition-banner">
+    <p>Commit to 12 weeks — your back definition and glute results will be significant.</p>
+    <p class="cn">坚持 12 周 —— 背部线条与翘臀效果将显著改善。训练从今天开始。</p>
+  </div>
+
+  <div class="section-header">Nutrition · 饮食</div>
+
+  <div class="nutrition-item">
+    <div class="nutrition-icon-box ib-green">🍗</div>
+    <div>
+      <div class="nutrition-name">Protein 蛋白质</div>
+      <div class="nutrition-desc">1.5-1.8g/kg: chicken breast, eggs, fish, tofu, Greek yogurt</div>
+      <div class="nutrition-desc-cn">1.5-1.8g/kg：鸡胸肉、鸡蛋、鱼、豆腐、希腊酸奶</div>
+    </div>
+  </div>
+
+  <div class="nutrition-item">
+    <div class="nutrition-icon-box ib-orange">⚡</div>
+    <div>
+      <div class="nutrition-name">Pre-Workout 训练前</div>
+      <div class="nutrition-desc">1-1.5h before: carbs + light protein (banana + protein bar)</div>
+      <div class="nutrition-desc-cn">训练前1-1.5h：碳水 + 少量蛋白（香蕉 + 蛋白棒）</div>
+    </div>
+  </div>
+
+  <div class="nutrition-item">
+    <div class="nutrition-icon-box ib-blue">🥛</div>
+    <div>
+      <div class="nutrition-name">Post-Workout 训练后</div>
+      <div class="nutrition-desc">Within 30 min: protein + fast carbs (protein shake + banana / egg rice)</div>
+      <div class="nutrition-desc-cn">训练后30分钟内：蛋白质 + 快碳（蛋白粉 + 香蕉 / 鸡蛋饭）</div>
+    </div>
+  </div>
+
+  <div class="nutrition-item">
+    <div class="nutrition-icon-box ib-green">📉</div>
+    <div>
+      <div class="nutrition-name">Calorie Deficit 热量缺口</div>
+      <div class="nutrition-desc">-200~300kcal/day. No crash dieting. Stay consistent.</div>
+      <div class="nutrition-desc-cn">每日缺口200-300kcal，不节食</div>
+    </div>
+  </div>
+
+  <div class="nutrition-item">
+    <div class="nutrition-icon-box ib-blue">💧</div>
+    <div>
+      <div class="nutrition-name">Hydration 饮水</div>
+      <div class="nutrition-desc">2-2.5L daily · Climbing days: 3L</div>
+      <div class="nutrition-desc-cn">2-2.5L/日，攀岩日3L</div>
+    </div>
+  </div>
+
+  <div class="section-header" style="margin-top:8px">Recovery · 恢复与渐进</div>
+
+  <div class="nutrition-item">
+    <div class="nutrition-icon-box" style="background:#f0f0f0">😴</div>
+    <div>
+      <div class="nutrition-name">Sleep 睡眠</div>
+      <div class="nutrition-desc">7-8 hours. Growth hormone releases during sleep — key for glutes.</div>
+      <div class="nutrition-desc-cn">睡眠7-8小时：生长激素在睡眠中分泌，是翘臀关键</div>
+    </div>
+  </div>
+
+  <div class="nutrition-item">
+    <div class="nutrition-icon-box ib-orange">📅</div>
+    <div>
+      <div class="nutrition-name">Progressive Overload 渐进超负荷</div>
+      <div class="nutrition-desc">Wk 1-4: Master form · Wk 5-8: +5-10% every 1-2wks · Wk 9-12: Supersets</div>
+      <div class="nutrition-desc-cn">第1-4周熟悉动作 · 第5-8周递增重量 · 第9-12周超级组</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---- DATA ----
+const workouts = {
+  day1: {
+    day: 1,
+    title: 'Back Definition + Core',
+    subtitle: '背部瘦身 + 核心器械',
+    target: 'TARGET: 背阔肌 · 中背部 · 核心肌群',
+    groups: [
+      {
+        label: '绳索机 · Cable Machine', cls: 'ml-blue',
+        exercises: [
+          { warmup: true, name: 'Face Pull', cn: '热身：绳索面拉', sets: 2, reps: '20次', rest: '30s', tip: '圆肩矫正首选。绳索调至眼睛高度，拉至脸侧，肘部向外抬高' },
+        ]
+      },
+      {
+        label: '辅助引体向上机 · Assisted Pull-Up Machine', cls: 'ml-green',
+        exercises: [
+          { name: 'Assisted Lat Pulldown', cn: '辅助高位下拉', sets: 4, reps: '8-10次', rest: '90s', tip: '肩胛骨先下沉后收再拉，想象把肩胛骨装进口袋' },
+        ]
+      },
+      {
+        label: '坐姿划船机 · Seated Row Machine', cls: 'ml-orange',
+        exercises: [
+          { name: 'Seated Row Wide Grip', cn: '坐姿划船（宽距）前2组', sets: 2, reps: '10-12次', rest: '75s', tip: '宽距把手，偏重背阔肌，手肘向两侧外展，感受背下收紧' },
+          { name: 'Seated Row Narrow Grip', cn: '坐姿划船（窄距）后2组', sets: 2, reps: '10-12次', rest: '75s', tip: '换窄距把手，偏重菱形肌，肘部向后拉到底，肩胛骨主动内收夹紧' },
+        ]
+      },
+      {
+        label: '蝴蝶机（反坐）· Pec Deck Machine', cls: 'ml-red',
+        exercises: [
+          { name: 'Reverse Pec Deck', cn: '反向飞鸟', sets: 4, reps: '15次', rest: '60s', tip: '蝴蝶机反坐，顶点肩胛骨内收停留1秒，圆肩矫正关键' },
+        ]
+      },
+      {
+        label: '腹肌机 + 哑铃区', cls: 'ml-purple',
+        exercises: [
+          { name: 'Ab Crunch Machine', cn: '卷腹机', sets: 3, reps: '15次', rest: '45s', tip: '控制离心阶段缓慢放下，感受腹直肌全程发力' },
+          { name: 'Russian Twist', cn: '俄罗斯转体', sets: 3, reps: '左右各10次', rest: '45s', tip: '轻哑铃，脚可踩地降低难度，攀岩旋转核心' },
+        ]
+      },
+    ]
+  },
+  day2: {
+    day: 2,
+    title: 'Glute Sculpting (Machine)',
+    subtitle: '翘臀塑形（器械专项）',
+    target: 'TARGET: 臀大肌 · 臀中肌 · 腘绳肌',
+    groups: [
+      {
+        label: '绳索机 · Cable Machine', cls: 'ml-blue',
+        exercises: [
+          { warmup: true, name: 'Face Pull', cn: '热身：绳索面拉', sets: 2, reps: '20次', rest: '30s', tip: '每次训练前必做，激活外旋肌群，预防圆肩加重' },
+          { name: 'Cable Kickback', cn: '绳索后踢腿', sets: 3, reps: '15次/侧', rest: '45s', tip: '绳索最低位，D形环绑脚踝，向后踢至臀部收缩顶点停留' },
+        ]
+      },
+      {
+        label: '史密斯架 · Smith Machine', cls: 'ml-green',
+        exercises: [
+          { name: 'Smith Machine Hip Thrust', cn: '史密斯架臀推', sets: 4, reps: '12-15次', rest: '75s', tip: '上背靠长凳，顶点夹臀停留1秒，翘臀关键动作' },
+          { name: 'Smith Machine RDL', cn: '史密斯架罗马尼亚硬拉', sets: 3, reps: '10次', rest: '75s', tip: '固定轨迹安全，膝盖微弯，臀部向后推感受腘绳肌拉伸' },
+        ]
+      },
+      {
+        label: '腿举机 · Leg Press Machine', cls: 'ml-orange',
+        exercises: [
+          { name: 'Leg Press', cn: '腿举（宽高脚位）', sets: 4, reps: '12次', rest: '75s', tip: '脚位偏高偏宽激活臀部更多，膝盖不要完全锁死' },
+        ]
+      },
+      {
+        label: '坐姿髋外展机 · Hip Abduction Machine', cls: 'ml-red',
+        exercises: [
+          { name: 'Hip Abduction Machine', cn: '坐姿髋外展', sets: 3, reps: '20次', rest: '45s', tip: '臀中肌塑型，攀岩稳定髋部，顶点停留1秒' },
+        ]
+      },
+      {
+        label: '俯卧腿弯举机 · Lying Leg Curl', cls: 'ml-purple',
+        exercises: [
+          { name: 'Lying Leg Curl', cn: '俯卧腿弯举', sets: 3, reps: '12次', rest: '60s', tip: '臀腿衔接线条，控制离心缓慢放下' },
+        ]
+      },
+    ]
+  },
+  day4: {
+    day: 4,
+    title: 'Back · Climbing · Shoulder',
+    subtitle: '背部攀岩专项 + 肩膀',
+    target: 'TARGET: 背部拉力 · 肩关节稳定 · 旋转核心',
+    groups: [
+      {
+        label: '绳索机 · Cable Machine', cls: 'ml-blue',
+        exercises: [
+          { warmup: true, name: 'Face Pull', cn: '热身：绳索面拉', sets: 2, reps: '20次', rest: '30s', tip: '背部训练日尤其重要，激活肩关节外旋肌群' },
+          { name: 'Straight-Arm Pulldown', cn: '绳索直臂下压', sets: 3, reps: '15次', rest: '60s', tip: '绳索高位，直臂向下压，纯背阔肌收缩孤立，瘦背塑形' },
+          { name: 'Cable Lateral Raise', cn: '绳索肩侧平举', sets: 3, reps: '12次/侧', rest: '60s', tip: '绳索最低位，单侧侧平举，全程恒定张力，肩部稳定防伤' },
+        ]
+      },
+      {
+        label: '高位下拉机 · Lat Pulldown Machine', cls: 'ml-green',
+        exercises: [
+          { name: 'Wide-Grip Lat Pulldown', cn: '宽握高位下拉', sets: 4, reps: '10-12次', rest: '75s', tip: '宽握模拟攀岩抓握，胸部挺起，感受背阔肌收缩' },
+        ]
+      },
+      {
+        label: '背伸展机 · Back Extension Machine', cls: 'ml-orange',
+        exercises: [
+          { name: 'Back Extension Machine', cn: '背伸展', sets: 3, reps: '15次', rest: '60s', tip: '强化竖脊肌，保护腰背，顶点不要过度后仰' },
+        ]
+      },
+      {
+        label: '哑铃垫子区 · Dumbbell Area', cls: 'ml-red',
+        exercises: [
+          { name: 'Dumbbell Y/T Raise', cn: '哑铃俯身Y/T Raise', sets: 4, reps: '12次', rest: '60s', tip: '俯身45°，选1-3kg轻哑铃，Y形上举激活斜方肌中下束' },
+          { name: 'Russian Twist (Weighted)', cn: '俄罗斯转体（加重）', sets: 3, reps: '左右各10次', rest: '45s', tip: '比Day1加重哑铃，双脚可离地增加难度' },
+        ]
+      },
+    ]
+  },
+  day5: {
+    day: 5,
+    title: 'Lower Body Advanced',
+    subtitle: '臀腿强化进阶（全器械）',
+    target: 'TARGET: 臀大肌 · 臀中肌 · 腘绳肌 · 小腿',
+    groups: [
+      {
+        label: '史密斯架 · Smith Machine', cls: 'ml-green',
+        exercises: [
+          { name: 'Smith Machine Squat', cn: '史密斯架深蹲', sets: 4, reps: '10次', rest: '90s', tip: '脚稍向前放更激活臀部，专注臀腿发力感受' },
+          { name: 'Single-Leg Hip Thrust', cn: '史密斯架单腿臀推', sets: 3, reps: '12次/侧', rest: '60s', tip: '进阶版，强化单侧臀部发力，纠正左右不对称' },
+        ]
+      },
+      {
+        label: '腿举机 · Leg Press Machine', cls: 'ml-orange',
+        exercises: [
+          { name: 'Single-Leg Press', cn: '单腿腿举', sets: 3, reps: '12次/腿', rest: '75s', tip: '单腿腿举纠正左右不对称，脚位偏高激活臀部' },
+        ]
+      },
+      {
+        label: '坐姿髋外展机 · Hip Abduction Machine', cls: 'ml-red',
+        exercises: [
+          { name: 'Hip Abduction Machine (Heavy)', cn: '坐姿髋外展（加重）', sets: 3, reps: '15次', rest: '45s', tip: '比Day2增加重量，臀中肌进阶强化' },
+        ]
+      },
+      {
+        label: '坐姿腿弯举机 · Seated Leg Curl', cls: 'ml-purple',
+        exercises: [
+          { name: 'Seated Leg Curl', cn: '坐姿腿弯举', sets: 3, reps: '12次', rest: '60s', tip: '大腿后侧线条塑形，控制缓慢离心' },
+        ]
+      },
+      {
+        label: '小腿提踵机 · Standing Calf Raise', cls: 'ml-black',
+        exercises: [
+          { name: 'Standing Calf Raise', cn: '站姿小腿提踵', sets: 4, reps: '20次', rest: '45s', tip: '顶点停留1秒，攀岩踩点需要强壮小腿' },
+        ]
+      },
+    ]
+  },
+  dayClimb: {
+    day: '5',
+    title: 'Climbing Day 攀岩日',
+    subtitle: '攀岩 + 功能性训练',
+    target: '圆肩矫正的天然帮手 · 背部拉力 · 全身协调',
+    groups: [
+      {
+        label: '攀岩馆 · Climbing Gym', cls: 'ml-purple',
+        exercises: [
+          { name: 'Warm-Up Traverse', cn: '热身横移路线', sets: 1, reps: '10-15分钟', rest: '—', tip: '低难度路线热身，激活手指和肩部关节' },
+          { name: 'Main Climbing Session', cn: '主要攀岩训练', sets: 1, reps: '60-90分钟', rest: '按需', tip: '专注技术动作，背部发力，圆肩矫正的天然帮手' },
+          { name: 'Hangboard / Fingerboard', cn: '指力板训练', sets: 3, reps: '10秒×5次', rest: '90s', tip: '手指力量是攀岩进步的关键，感到不适立即停止' },
+        ]
+      },
+      {
+        label: '攀岩后拉伸 · Post-Climb Recovery', cls: 'ml-blue',
+        exercises: [
+          { name: 'Forearm Stretch', cn: '前臂拉伸', sets: 2, reps: '30秒/侧', rest: '—', tip: '手腕向下折叠，另一手辅助，攀岩后必做' },
+          { name: 'Shoulder Doorway Stretch', cn: '肩部门框拉伸', sets: 2, reps: '30秒/侧', rest: '—', tip: '胸小肌拉伸，攀岩后尤为重要' },
+        ]
+      },
+    ]
+  }
+};
+
+let fridayMode = 'lower';
+let allWeeksState = {};   // allWeeksState[week][dayKey][exKey] = { done, weight }
+let currentWorkoutKey = null;
+let selectedWeek = 1;
+
+// ---- LOCALSTORAGE ----
+const STORAGE_KEY = 'futura_training_v1';
+
+function saveToStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      allWeeksState,
+      selectedWeek,
+      fridayMode
+    }));
+  } catch(e) {}
+}
+
+function loadFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (data.allWeeksState) allWeeksState = data.allWeeksState;
+    if (data.selectedWeek) {
+      selectedWeek = data.selectedWeek;
+      document.getElementById('week-display').textContent = selectedWeek;
+    }
+    if (data.fridayMode) {
+      setFriday(data.fridayMode);
+    }
+  } catch(e) {}
+}
+
+// ---- STATE HELPERS (week-scoped) ----
+function getWeekState(week) {
+  if (!allWeeksState[week]) allWeeksState[week] = {};
+  return allWeeksState[week];
+}
+function getDayState(week, key) {
+  const ws = getWeekState(week);
+  if (!ws[key]) ws[key] = {};
+  return ws[key];
+}
+
+// ---- WEEK PICKER ----
+function buildWeekGrid() {
+  const grid = document.getElementById('week-grid');
+  grid.innerHTML = '';
+  for (let w = 1; w <= 12; w++) {
+    const btn = document.createElement('button');
+    // Mark weeks with any recorded data
+    const hasData = allWeeksState[w] && Object.keys(allWeeksState[w]).some(k => {
+      const day = allWeeksState[w][k];
+      return Object.values(day).some(e => e.done || e.weight);
+    });
+    btn.className = 'week-pick-btn' + (w === selectedWeek ? ' selected' : '');
+    btn.textContent = `W${w}`;
+    if (hasData && w !== selectedWeek) btn.style.borderColor = 'var(--accent-mid)';
+    btn.onclick = () => selectWeek(w);
+    grid.appendChild(btn);
+  }
+}
+
+function selectWeek(w) {
+  selectedWeek = w;
+  document.getElementById('week-display').textContent = w;
+  document.getElementById('week-picker').style.display = 'none';
+  buildWeekGrid();
+  refreshAllPlanProgress();
+  saveToStorage();
+}
+
+function toggleWeekPicker() {
+  const picker = document.getElementById('week-picker');
+  const isOpen = picker.style.display !== 'none';
+  picker.style.display = isOpen ? 'none' : 'block';
+  if (!isOpen) buildWeekGrid();
+}
+
+// Close picker when clicking outside
+document.addEventListener('click', e => {
+  const picker = document.getElementById('week-picker');
+  const btn = document.getElementById('week-badge-btn');
+  if (picker && !picker.contains(e.target) && !btn.contains(e.target)) {
+    picker.style.display = 'none';
+  }
+});
+
+// ---- PROGRESS HELPERS ----
+function getTotalExercises(key) {
+  const data = workouts[key];
+  if (!data) return 0;
+  return data.groups.reduce((sum, g) => sum + g.exercises.length, 0);
+}
+
+function getDoneCount(key) {
+  const state = getDayState(selectedWeek, key);
+  return Object.values(state).filter(v => v.done).length;
+}
+
+function updateWorkoutProgress(key) {
+  const total = getTotalExercises(key);
+  const done = getDoneCount(key);
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  const fill = document.getElementById('workout-prog-fill');
+  const label = document.getElementById('workout-prog-label');
+  if (fill) fill.style.width = pct + '%';
+  if (label) label.textContent = pct + '%';
+  updatePlanProgress(key);
+}
+
+function updatePlanProgress(key) {
+  const total = getTotalExercises(key);
+  const done = getDoneCount(key);
+  const el = document.getElementById('prog-' + key);
+  if (!el) return;
+  if (done === 0) { el.innerHTML = ''; return; }
+  const allDone = done === total;
+  el.innerHTML = `<span class="day-progress-pill ${allDone ? 'done-all' : ''}">${allDone ? '✓ Done' : done + '/' + total + ' completed'}</span>`;
+}
+
+function refreshAllPlanProgress() {
+  ['day1','day2','day4','day5','dayClimb'].forEach(k => updatePlanProgress(k));
+}
+
+function setFriday(mode) {
+  fridayMode = mode;
+  const pill = document.getElementById('fri-pill');
+  const label = document.getElementById('fri-label');
+  const name = document.getElementById('fri-name');
+  const sub = document.getElementById('fri-sub');
+  const btnLower = document.getElementById('btn-lower');
+  const btnClimb = document.getElementById('btn-climb');
+  const header = document.getElementById('fri-header-clickable');
+
+  if (mode === 'lower') {
+    pill.style.background = 'var(--orange)';
+    label.style.color = 'var(--orange)';
+    label.textContent = 'Day 5';
+    name.textContent = 'Lower Body Advanced';
+    sub.textContent = '臀腿强化进阶（全器械） · 6 exercises';
+    btnLower.className = 'toggle-btn active-lower';
+    btnClimb.className = 'toggle-btn';
+    document.getElementById('fri-arrow').onclick = () => showWorkout('day5');
+  } else {
+    pill.style.background = 'var(--purple)';
+    label.style.color = 'var(--purple)';
+    label.textContent = 'Climb';
+    name.textContent = 'Climbing Day 攀岩日';
+    sub.textContent = '攀岩 + 功能性训练 · 5 exercises';
+    btnLower.className = 'toggle-btn';
+    btnClimb.className = 'toggle-btn active-climb';
+    document.getElementById('fri-arrow').onclick = () => showWorkout('dayClimb');
+  }
+  saveToStorage();
+}
+
+function showWorkout(key) {
+  const data = workouts[key];
+  if (!data) return;
+  currentWorkoutKey = key;
+
+  const state = getDayState(selectedWeek, key);
+
+  let html = `
+    <div class="workout-header">
+      <button class="back-btn" onclick="showPage('plan')">← Back to Plan</button>
+      <div class="workout-title-row">
+        <div>
+          <div class="workout-title">Day ${data.day} · ${data.title}</div>
+          <div class="workout-target">${data.target}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <div style="font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;">Week</div>
+          <div style="font-size:22px;font-weight:900;color:var(--black);line-height:1;">${selectedWeek}</div>
+        </div>
+      </div>
+      <div class="workout-progress-row">
+        <div class="workout-prog-track"><div class="workout-prog-fill" id="workout-prog-fill" style="width:0%"></div></div>
+        <div class="workout-prog-label" id="workout-prog-label">0%</div>
+      </div>
+    </div>
+  `;
+
+  data.groups.forEach((group, gi) => {
+    html += `<div class="machine-group">`;
+    html += `<div class="machine-label ${group.cls}"><div class="machine-dot"></div>${group.label}</div>`;
+    group.exercises.forEach((ex, ei) => {
+      const exKey = `${gi}-${ei}`;
+      const saved = state[exKey] || {};
+      const isChecked = saved.done || false;
+      const weight = saved.weight || '';
+
+      html += `
+        <div class="exercise-card ${ex.warmup ? 'warmup' : ''}">
+          <div class="exercise-top">
+            <div>
+              <div class="exercise-name">${ex.name}</div>
+              <div class="exercise-name-cn">${ex.cn}</div>
+            </div>
+            <div class="exercise-meta">
+              <span class="meta-chip">${ex.sets}×${ex.reps}</span>
+              <span class="meta-chip">${ex.rest}</span>
+            </div>
+          </div>
+          <div class="exercise-tip">${ex.tip}</div>
+          <div class="tracking-row">
+            <div class="weight-input-wrap">
+              <span class="weight-icon" style="font-size:11px;font-weight:700;color:var(--muted);letter-spacing:0.5px;">WT</span>
+              <input class="weight-input" type="number" placeholder="0" value="${weight}"
+                onchange="saveWeight('${key}','${exKey}',this.value)"
+                oninput="saveWeight('${key}','${exKey}',this.value)">
+              <span class="weight-unit">kg</span>
+            </div>
+            <div class="done-checkbox ${isChecked ? 'checked' : ''}" id="chk-${key}-${exKey}"
+              onclick="toggleDone('${key}','${exKey}')">
+              ${isChecked ? '✓' : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    });
+    html += `</div>`;
+  });
+
+  document.getElementById('workout-content').innerHTML = html;
+  updateWorkoutProgress(key);
+  showPageDirect('workout');
+}
+
+function saveWeight(workoutKey, exKey, value) {
+  const state = getDayState(selectedWeek, workoutKey);
+  if (!state[exKey]) state[exKey] = {};
+  state[exKey].weight = value;
+  saveToStorage();
+}
+
+function toggleDone(workoutKey, exKey) {
+  const state = getDayState(selectedWeek, workoutKey);
+  if (!state[exKey]) state[exKey] = {};
+  const cur = state[exKey].done || false;
+  state[exKey].done = !cur;
+  const el = document.getElementById(`chk-${workoutKey}-${exKey}`);
+  if (!cur) {
+    el.classList.add('checked');
+    el.textContent = '✓';
+  } else {
+    el.classList.remove('checked');
+    el.textContent = '';
+  }
+  updateWorkoutProgress(workoutKey);
+  buildWeekGrid();
+  saveToStorage();
+}
+
+// ---- RENDER PROGRESS PAGE ----
+const weekPhases = {
+  1: 'Foundation 基础期', 2: 'Foundation 基础期', 3: 'Foundation 基础期', 4: 'Foundation 基础期',
+  5: 'Development 发展期', 6: 'Development 发展期', 7: 'Development 发展期', 8: 'Development 发展期',
+  9: 'Peak 强化期', 10: 'Peak 强化期', 11: 'Peak 强化期', 12: 'Peak 强化期'
+};
+
+// The 4 training days per week (fri key depends on fridayMode)
+function getWeekDays() {
+  return ['day1', 'day2', 'day4', fridayMode === 'lower' ? 'day5' : 'dayClimb'];
+}
+const dayLabels = { day1: 'D1', day2: 'D2', day4: 'D4', day5: 'D5', dayClimb: 'Clmb' };
+const dayColors = { day1: 'var(--blue)', day2: 'var(--accent)', day4: 'var(--gold)', day5: 'var(--orange)', dayClimb: 'var(--purple)' };
+
+function isDayComplete(week, key) {
+  const total = getTotalExercises(key);
+  if (total === 0) return false;
+  const done = Object.values(getDayState(week, key)).filter(v => v.done).length;
+  return done === total;
+}
+
+function isDayStarted(week, key) {
+  const done = Object.values(getDayState(week, key)).filter(v => v.done).length;
+  return done > 0;
+}
+
+function getDayPct(week, key) {
+  const total = getTotalExercises(key);
+  if (total === 0) return 0;
+  const done = Object.values(getDayState(week, key)).filter(v => v.done).length;
+  return Math.round((done / total) * 100);
+}
+
+function renderProgress() {
+  const days = getWeekDays();
+
+  // -- Top stats --
+  let totalCompletedDays = 0;
+  let totalCompletedWorkouts = 0; // a "workout" = a day with ≥1 exercise done
+  for (let w = 1; w <= 12; w++) {
+    days.forEach(k => {
+      if (isDayComplete(w, k)) totalCompletedDays++;
+      if (isDayStarted(w, k)) totalCompletedWorkouts++;
+    });
+  }
+  // Overall pct = completed days / (12 weeks × 4 days)
+  const totalDays = 12 * 4;
+  const overallPct = Math.round((totalCompletedDays / totalDays) * 100);
+
+  document.getElementById('stat-workouts').textContent = totalCompletedWorkouts;
+  document.getElementById('stat-days').textContent = totalCompletedDays;
+  document.getElementById('stat-pct').textContent = overallPct + '%';
+  document.getElementById('overall-pct').textContent = overallPct + '%';
+  document.getElementById('overall-fill').style.width = overallPct + '%';
+
+  // Find furthest active week
+  let activeWeek = 1;
+  for (let w = 1; w <= 12; w++) {
+    if (days.some(k => isDayStarted(w, k))) activeWeek = w;
+  }
+  document.getElementById('overall-current-label').textContent = `Week ${activeWeek} ▲`;
+
+  // -- Weekly breakdown --
+  let html = '';
+  for (let w = 1; w <= 12; w++) {
+    const isActive = w === selectedWeek;
+    const phase = weekPhases[w];
+    const weekDoneDays = days.filter(k => isDayComplete(w, k)).length;
+    const weekStartedDays = days.filter(k => isDayStarted(w, k)).length;
+    const weekPct = Math.round((weekDoneDays / days.length) * 100);
+    const hasAny = weekStartedDays > 0;
+
+    const rowClass = isActive ? 'week-row current-week' : (hasAny ? 'week-row' : 'week-row');
+    const badgeStyle = isActive ? '' : (hasAny ? 'background:var(--accent-light);color:var(--accent);' : '');
+    const phaseColor = isActive ? 'color:var(--accent)' : (hasAny ? 'color:var(--accent)' : 'color:var(--muted)');
+    const pctColor = weekPct === 100 ? 'color:var(--accent);font-weight:900;' : (hasAny ? 'color:var(--black)' : 'color:var(--muted)');
+
+    let dotsHtml = '';
+    days.forEach(k => {
+      const complete = isDayComplete(w, k);
+      const started = isDayStarted(w, k);
+      const pct = getDayPct(w, k);
+      const label = dayLabels[k] || 'D';
+      if (complete) {
+        dotsHtml += `<div class="day-dot done" title="${k} Week ${w}: 100%">✓</div>`;
+      } else if (started) {
+        dotsHtml += `<div class="day-dot" style="background:var(--accent-light);color:var(--accent);border-color:var(--accent-mid);" title="${pct}%">${pct}%</div>`;
+      } else {
+        dotsHtml += `<div class="day-dot" title="${label}">${label}</div>`;
+      }
+    });
+
+    const countLabel = weekDoneDays > 0
+      ? `<span style="font-size:10px;color:var(--accent);font-weight:700;">${weekDoneDays}/${days.length}</span>`
+      : `<span style="font-size:10px;color:var(--muted);font-weight:700;">0/${days.length}</span>`;
+
+    html += `
+      <div class="${rowClass}" style="${isActive ? '' : ''}" onclick="selectWeek(${w});showPage('plan');" title="Go to Week ${w}">
+        <div class="week-badge-sm" style="${badgeStyle}">W${w}</div>
+        <div class="week-info">
+          <div class="week-phase" style="${phaseColor}">${phase}${isActive ? ' · Current' : ''}</div>
+          <div class="week-days">
+            ${dotsHtml}
+            ${countLabel}
+          </div>
+        </div>
+        <span class="week-pct" style="${pctColor}">${weekPct > 0 ? weekPct + '%' : '—'}</span>
+      </div>
+    `;
+  }
+  document.getElementById('weekly-breakdown').innerHTML = html;
+}
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`page-${name}`).classList.add('active');
+  const idx = ['plan','progress','posture','nutrition'].indexOf(name);
+  if (idx >= 0) document.querySelectorAll('.nav-item')[idx].classList.add('active');
+  if (name === 'plan') refreshAllPlanProgress();
+  if (name === 'progress') renderProgress();
+  window.scrollTo(0, 0);
+}
+
+function showPageDirect(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(`page-${name}`).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ---- INIT: load saved data ----
+loadFromStorage();
+refreshAllPlanProgress();
+</script>
+</body>
+</html>
